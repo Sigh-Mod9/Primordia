@@ -11,6 +11,8 @@ This repository currently holds the first playable vertical slice: the microorga
 - Early upgrades widen **sensory perception**. You start with a tight vision radius and fog beyond it.
 - You stay microbial until you grow both a **flagellum** (movement) and a **mouth** (eating).
 - One microbe type lurks unseen outside your glow. Wandering too far while young is often fatal.
+- Each run starts with **3 hearts**. Every level-up adds a max heart and refills them. At 9 hearts, they merge into a glowing compound heart that stores 9 hits. Combat values live in `data/combat.json`.
+- Rare glowing squares pulse in the dark and are worth 5x normal food XP.
 - Upgrades are tagged with four flavor forces: **push**, **spin**, **squeeze**, and **resist**.
 
 ### Cube bodies and inversion

@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	_move_player(delta)
 	_update_hazards(delta)
 	_update_motes(delta)
-	hud.text = "Fish    Membrane %d / %d    %ds" % [GameState.hp, GameState.max_hp, int(elapsed)]
+	hud.text = "Fish    Hearts %d / %d    %ds" % [GameState.hp, GameState.max_hp, int(elapsed)]
 	if body.is_inverting():
 		hint.text = "Cubes invert and re-form into a swimming body."
 	elif cleared:
@@ -141,7 +141,7 @@ func _update_hazards(delta: float) -> void:
 			spine.position = Vector2(randf_range(-640, 640), randf_range(-640, 640))
 		if spine.position.distance_to(player.position) < 22.0 and invuln <= 0.0:
 			GameState.hp -= 1
-			invuln = 0.8
+			invuln = GameState.hit_invuln
 			body.flash_hurt()
 			Sfx.play_hit()
 

@@ -9,7 +9,7 @@ var camera: Camera2D
 var stick: Control
 var world_modulate: CanvasModulate
 var vision_light: PointLight2D
-var hud_hp: Label
+var hearts_hud: Control
 var hud_meta: Label
 var hud_hint: Label
 var xp_bar: ProgressBar
@@ -18,10 +18,12 @@ var level_root: Control
 var pause_layer: CanvasLayer
 
 var foods: Array[Node2D] = []
+var glows: Array[Node2D] = []
 var microbes: Array[Node2D] = []
 var wave_timer := 0.0
 var spawn_timer := 0.0
 var food_timer := 0.0
+var glow_timer := 3.5
 var invuln := 0.0
 var hint_timer := 9.0
 var choosing_upgrade := false
@@ -35,6 +37,7 @@ func _ready() -> void:
 	_build_ui()
 	_spawn_food_burst(22, 70.0)
 	spawn_timer = 3.5
+	glow_timer = float(GameState.combat.get("glow_first_spawn_seconds", 3.5))
 	_spawn_wave()
 	Sfx.play_ui()
 
@@ -58,11 +61,13 @@ func _process(delta: float) -> void:
 	wave_timer += delta
 	spawn_timer -= delta
 	food_timer -= delta
+	glow_timer -= delta
 
 	_move_player(delta)
 	_update_food(delta)
 	_update_microbes()
 	_try_eat()
+	_update_player_flash()
 	_cleanup_lists()
 	_update_fog()
 	_update_hud()
@@ -82,6 +87,10 @@ func _process(delta: float) -> void:
 		food_timer = 0.7
 		if foods.size() < FOOD_TARGET:
 			_spawn_food()
+	if glow_timer <= 0.0:
+		glow_timer = float(GameState.combat.get("glow_spawn_seconds", 8.5))
+		if glows.size() < int(GameState.combat.get("glow_max_alive", 2)):
+			_spawn_glow()
 
 	if GameState.hp <= 0:
 		_die("The dark closed in.")
@@ -146,8 +155,12 @@ func _build_ui() -> void:
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(hud_root)
 
-	hud_hp = _make_label(hud_root, Vector2(24, 20), 28)
-	hud_meta = _make_label(hud_root, Vector2(24, 56), 20)
+	hearts_hud = Control.new()
+	hearts_hud.set_script(load("res://scripts/hearts_hud.gd"))
+	hearts_hud.position = Vector2(20, 12)
+	hearts_hud.size = Vector2(420, 44)
+	hud_root.add_child(hearts_hud)
+	hud_meta = _make_label(hud_root, Vector2(24, 58), 20)
 	hud_hint = _make_label(hud_root, Vector2(24, 96), 18)
 	hud_hint.modulate = Color(0.85, 0.95, 0.8, 0.9)
 
@@ -277,8 +290,9 @@ func _update_microbes() -> void:
 					_open_level_up()
 			elif invuln <= 0.0:
 				GameState.hp -= microbe.contact_damage
-				invuln = 0.85
+				invuln = GameState.hit_invuln
 				player.flash_hurt()
+				hearts_hud.pulse_hit()
 				Sfx.play_hit()
 				var push: Vector2 = (player.position - microbe.position).normalized()
 				player.position += push * 28.0
@@ -294,6 +308,7 @@ func _try_eat() -> void:
 	var reach := 22.0 if GameState.has_mouth else 18.0
 	var nearest: Node2D = null
 	var nearest_dist := 9999.0
+	var nearest_is_glow := false
 	for food in foods:
 		if not is_instance_valid(food):
 			continue
@@ -301,12 +316,25 @@ func _try_eat() -> void:
 		if dist < nearest_dist:
 			nearest = food
 			nearest_dist = dist
+			nearest_is_glow = false
+	for glow in glows:
+		if not is_instance_valid(glow):
+			continue
+		var glow_dist: float = glow.position.distance_to(player.position)
+		if glow_dist < nearest_dist:
+			nearest = glow
+			nearest_dist = glow_dist
+			nearest_is_glow = true
+
+	var food_amount := GameState.food_xp(GameState.has_mouth) + GameState.eat_xp_bonus
+	if nearest_is_glow:
+		food_amount = GameState.glow_xp() + GameState.eat_xp_bonus
 
 	if GameState.has_mouth:
 		player.osmosis_target = null
 		player.osmosis_progress = 0.0
 		if nearest != null and nearest_dist <= reach + nearest.radius:
-			_eat_food(nearest, 2 + GameState.eat_xp_bonus)
+			_eat_food(nearest, food_amount)
 		return
 
 	if nearest != null and nearest_dist <= reach + nearest.radius:
@@ -315,7 +343,7 @@ func _try_eat() -> void:
 			player.osmosis_progress = 0.0
 		player.osmosis_progress += get_process_delta_time() / 0.7
 		if player.osmosis_progress >= 1.0:
-			_eat_food(nearest, 1)
+			_eat_food(nearest, food_amount)
 	else:
 		player.osmosis_target = null
 		player.osmosis_progress = 0.0
@@ -539,6 +567,11 @@ func _cleanup_lists() -> void:
 		if is_instance_valid(food):
 			live_food.append(food)
 	foods = live_food
+	var live_glows: Array[Node2D] = []
+	for glow in glows:
+		if is_instance_valid(glow):
+			live_glows.append(glow)
+	glows = live_glows
 	var live_microbes: Array[Node2D] = []
 	for microbe in microbes:
 		if is_instance_valid(microbe):
@@ -572,8 +605,29 @@ func _make_light_texture() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+func _spawn_glow() -> void:
+	var glow := Node2D.new()
+	glow.set_script(load("res://scripts/glow_square.gd"))
+	var angle := randf() * TAU
+	var dist := GameState.vision + randf_range(36.0, 150.0)
+	var pos := player.position + Vector2.from_angle(angle) * dist
+	if pos.length() > DISH_RADIUS - 24.0:
+		pos = pos.normalized() * (DISH_RADIUS - 24.0)
+	glow.position = pos
+	add_child(glow)
+	glow.setup(GameState.glow_xp(), _make_light_texture())
+	glows.append(glow)
+
+
+func _update_player_flash() -> void:
+	if invuln > 0.0:
+		var blink := 0.45 + 0.55 * absf(sin(Time.get_ticks_msec() * 0.02))
+		player.modulate = Color(1.0, blink, blink, 1.0)
+	else:
+		player.modulate = Color.WHITE
+
+
 func _update_hud() -> void:
-	hud_hp.text = "Membrane  %d / %d" % [GameState.hp, GameState.max_hp]
 	var stage_name := str(GameState.get_stage().get("name", "Cell"))
 	var form := "%s  ·  %d cubes" % [stage_name, GameState.cube_count]
 	if GameState.has_flagellum and GameState.has_mouth:
