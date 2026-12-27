@@ -2,6 +2,7 @@ extends Node
 
 const UPGRADES_PATH := "res://data/upgrades.json"
 const STAGES_PATH := "res://data/stages.json"
+const COMBAT_PATH := "res://data/combat.json"
 const START_VISION := 78.0
 const START_SPEED := 52.0
 const START_HP := 3
@@ -9,8 +10,11 @@ const START_MAGNET := 10.0
 
 var upgrades: Array[Dictionary] = []
 var stages: Array[Dictionary] = []
+var combat: Dictionary = {}
 var start_stage_id := "pixel"
 var stacks: Dictionary = {}
+var hearts_per_compound: int = 9
+var hit_invuln: float = 1.0
 
 var hp: int = START_HP
 var max_hp: int = START_HP
@@ -41,6 +45,7 @@ var invert_from_stage: String = ""
 func _ready() -> void:
 	_load_upgrades()
 	_load_stages()
+	_load_combat()
 	reset_run()
 
 
@@ -75,10 +80,47 @@ func _load_stages() -> void:
 			stages.append(item)
 
 
+func _load_combat() -> void:
+	combat.clear()
+	if not FileAccess.file_exists(COMBAT_PATH):
+		push_error("Missing combat file: %s" % COMBAT_PATH)
+		return
+	var file := FileAccess.open(COMBAT_PATH, FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Combat data is not a dictionary.")
+		return
+	combat = parsed
+	hearts_per_compound = int(combat.get("hearts_per_compound", 9))
+	hit_invuln = float(combat.get("hit_invuln", 1.0))
+
+
+func start_hearts() -> int:
+	return int(combat.get("start_hearts", START_HP))
+
+
+func enemy_data(kind_name: String) -> Dictionary:
+	var enemies: Dictionary = combat.get("enemies", {})
+	var data: Variant = enemies.get(kind_name, {})
+	if typeof(data) == TYPE_DICTIONARY:
+		return data
+	return {}
+
+
+func food_xp(with_mouth: bool) -> int:
+	if with_mouth:
+		return int(combat.get("mouth_food_xp", 2))
+	return int(combat.get("food_xp", 1))
+
+
+func glow_xp() -> int:
+	return food_xp(false) * int(combat.get("glow_xp_multiplier", 5))
+
+
 func reset_run() -> void:
 	stacks.clear()
-	hp = START_HP
-	max_hp = START_HP
+	max_hp = start_hearts()
+	hp = max_hp
 	speed = START_SPEED
 	vision = START_VISION
 	magnet = START_MAGNET
@@ -164,6 +206,8 @@ func add_xp(amount: int) -> bool:
 		level += 1
 		pending_level_ups += 1
 		add_cube(1)
+		max_hp += 1
+		hp = max_hp
 		xp_to_next = int(round(8.0 + pow(float(level), 1.45) * 4.0))
 		leveled = true
 	return leveled
@@ -205,7 +249,7 @@ func apply_upgrade(upgrade_id: String) -> void:
 		magnet += float(effects["magnet"])
 	if effects.has("max_hp"):
 		max_hp += int(effects["max_hp"])
-		hp = min(max_hp, hp + int(effects["max_hp"]))
+		hp = mini(max_hp, hp + int(effects["max_hp"]))
 	if effects.has("sting"):
 		sting += int(effects["sting"])
 	if effects.has("eat_xp"):

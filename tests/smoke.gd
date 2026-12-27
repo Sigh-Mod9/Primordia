@@ -17,14 +17,29 @@ func _ready() -> void:
 		failures.append("cell stage should invert into fish")
 
 	GameState.reset_run()
+	if GameState.hp != 3 or GameState.max_hp != 3:
+		failures.append("run should start with 3 hearts")
+	if GameState.hearts_per_compound != 9:
+		failures.append("hearts per compound should be 9")
+	if int(GameState.enemy_data("lurker").get("damage", 0)) != 1:
+		failures.append("cell-stage lurker damage should be 1")
+	if GameState.glow_xp() != GameState.food_xp(false) * 5:
+		failures.append("glow squares should be worth 5x food XP")
 	if GameState.cube_count != 1:
 		failures.append("run should start as a single cube")
 	if GameState.vision > 90.0:
 		failures.append("starting vision should be tight")
 
+	GameState.hp = 1
 	GameState.add_xp(GameState.xp_to_next)
+	if GameState.max_hp != 4 or GameState.hp != 4:
+		failures.append("level-up should add a heart and refill hearts")
 	if GameState.cube_count < 2:
 		failures.append("level-up should add a cube")
+	GameState.max_hp = 9
+	GameState.hp = 9
+	if int(GameState.max_hp / GameState.hearts_per_compound) != 1:
+		failures.append("9 hearts should form one compound heart")
 
 	var choices := GameState.pick_upgrade_choices(3)
 	if choices.size() != 3:

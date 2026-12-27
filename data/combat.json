@@ -1,0 +1,16 @@
+{
+  "start_hearts": 3,
+  "hearts_per_compound": 9,
+  "hit_invuln": 1.0,
+  "food_xp": 1,
+  "mouth_food_xp": 2,
+  "glow_xp_multiplier": 5,
+  "glow_spawn_seconds": 8.5,
+  "glow_max_alive": 2,
+  "glow_first_spawn_seconds": 3.5,
+  "enemies": {
+    "grazer": { "damage": 1, "hp": 2, "xp": 3 },
+    "hunter": { "damage": 1, "hp": 2, "xp": 4 },
+    "lurker": { "damage": 1, "hp": 3, "xp": 6 }
+  }
+}

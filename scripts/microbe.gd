@@ -20,25 +20,24 @@ func setup(p_kind: Kind, p_player: Node2D, p_dish_radius: float) -> void:
 	kind = p_kind
 	player = p_player
 	dish_radius = p_dish_radius
+	var kind_name := "grazer"
 	match kind:
 		Kind.GRAZER:
+			kind_name = "grazer"
 			radius = 13.0
-			hp = 2
 			speed = 26.0 + GameState.wave * 1.4
-			contact_damage = 1
-			xp_value = 3
 		Kind.HUNTER:
+			kind_name = "hunter"
 			radius = 12.0
-			hp = 2
 			speed = 48.0 + GameState.wave * 2.0
-			contact_damage = 1
-			xp_value = 4
 		Kind.LURKER:
+			kind_name = "lurker"
 			radius = 16.0
-			hp = 3
 			speed = 18.0
-			contact_damage = 2
-			xp_value = 6
+	var data := GameState.enemy_data(kind_name)
+	hp = int(data.get("hp", 2))
+	contact_damage = int(data.get("damage", 1))
+	xp_value = int(data.get("xp", 3))
 	_pick_wander()
 	queue_redraw()
 
