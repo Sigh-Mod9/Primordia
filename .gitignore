@@ -1,0 +1,24 @@
+# Godot 4
+.godot/
+*.translation
+
+# Export / build
+build/
+dist/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.pck
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local Godot
+export_credentials.cfg

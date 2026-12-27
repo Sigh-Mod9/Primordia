@@ -1,0 +1,47 @@
+{
+  "start_stage": "pixel",
+  "stages": [
+    {
+      "id": "pixel",
+      "name": "Pixel",
+      "cube_size": 16.0,
+      "start_cubes": 1,
+      "cube_threshold": 8,
+      "inverts_into": "cell",
+      "detail": 0,
+      "idle_amp": 0.05,
+      "squash": 0.1,
+      "palette": ["#8ff5dc", "#f4fffb", "#ffd56a"],
+      "auto_invert": true,
+      "requires_parts": []
+    },
+    {
+      "id": "cell",
+      "name": "Cell",
+      "cube_size": 8.0,
+      "start_cubes": 8,
+      "cube_threshold": 16,
+      "inverts_into": "fish",
+      "detail": 1,
+      "idle_amp": 0.08,
+      "squash": 0.16,
+      "palette": ["#6fd4c0", "#f4fffb", "#f2c14e", "#d46a6a"],
+      "auto_invert": false,
+      "requires_parts": ["flagellum", "mouth"]
+    },
+    {
+      "id": "fish",
+      "name": "Fish",
+      "cube_size": 5.0,
+      "start_cubes": 22,
+      "cube_threshold": 40,
+      "inverts_into": "",
+      "detail": 2,
+      "idle_amp": 0.1,
+      "squash": 0.2,
+      "palette": ["#5ec4d4", "#e7fbff", "#f0b429", "#2a6f86"],
+      "auto_invert": false,
+      "requires_parts": []
+    }
+  ]
+}
