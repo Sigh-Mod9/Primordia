@@ -1,0 +1,121 @@
+{
+  "upgrades": [
+    {
+      "id": "photophore",
+      "name": "Photophore",
+      "force": "resist",
+      "kind": "stat",
+      "description": "A faint inner glow. You can see a little farther into the soup.",
+      "max_stacks": 4,
+      "weight": 14,
+      "early_vision_weight": 22,
+      "requires": [],
+      "effects": { "vision": 20 }
+    },
+    {
+      "id": "pigment_cup",
+      "name": "Pigment Cup",
+      "force": "squeeze",
+      "kind": "stat",
+      "description": "A cupped patch of pigment. Light and shadow start to separate.",
+      "max_stacks": 3,
+      "weight": 12,
+      "early_vision_weight": 18,
+      "requires": [],
+      "effects": { "vision": 16 }
+    },
+    {
+      "id": "wide_sense",
+      "name": "Wide Sense",
+      "force": "spin",
+      "kind": "stat",
+      "description": "The membrane samples a wider ring of the dark.",
+      "max_stacks": 2,
+      "weight": 8,
+      "early_vision_weight": 10,
+      "requires": ["photophore"],
+      "effects": { "vision": 28 }
+    },
+    {
+      "id": "flagellum",
+      "name": "Flagellum",
+      "force": "push",
+      "kind": "part",
+      "description": "A beating tail. You stop crawling and start swimming.",
+      "max_stacks": 1,
+      "weight": 9,
+      "early_vision_weight": 4,
+      "requires": [],
+      "min_level": 2,
+      "effects": { "speed": 85, "flagellum": true }
+    },
+    {
+      "id": "mouth",
+      "name": "Mouth",
+      "force": "squeeze",
+      "kind": "part",
+      "description": "A true mouth. Food is swallowed on contact, and weak grazers can be bitten.",
+      "max_stacks": 1,
+      "weight": 9,
+      "early_vision_weight": 4,
+      "requires": [],
+      "min_level": 2,
+      "effects": { "mouth": true, "eat_xp": 1 }
+    },
+    {
+      "id": "cytoplasm_surge",
+      "name": "Cytoplasm Surge",
+      "force": "push",
+      "kind": "stat",
+      "description": "The cell body streams faster toward whatever you sense.",
+      "max_stacks": 3,
+      "weight": 8,
+      "requires": [],
+      "effects": { "speed": 14 }
+    },
+    {
+      "id": "membrane",
+      "name": "Thick Membrane",
+      "force": "resist",
+      "kind": "stat",
+      "description": "A tougher outer wall. You can take one more hit.",
+      "max_stacks": 3,
+      "weight": 7,
+      "requires": [],
+      "effects": { "max_hp": 1 }
+    },
+    {
+      "id": "chemotaxis",
+      "name": "Chemotaxis",
+      "force": "spin",
+      "kind": "stat",
+      "description": "Nutrients drift toward you once they enter your sense field.",
+      "max_stacks": 3,
+      "weight": 8,
+      "requires": [],
+      "effects": { "magnet": 28 }
+    },
+    {
+      "id": "toxin_vacuole",
+      "name": "Toxin Vacuole",
+      "force": "resist",
+      "kind": "stat",
+      "description": "A bitter sac. Microbes that touch you take a sting.",
+      "max_stacks": 2,
+      "weight": 6,
+      "requires": ["mouth"],
+      "effects": { "sting": 1 }
+    },
+    {
+      "id": "evolve_fish",
+      "name": "Become Fish",
+      "force": "push",
+      "kind": "evolve",
+      "description": "Flagellum and mouth together. Leave the microbial soup and take a swimming body.",
+      "max_stacks": 1,
+      "weight": 0,
+      "requires": ["flagellum", "mouth"],
+      "effects": { "evolve": "fish" }
+    }
+  ]
+}
